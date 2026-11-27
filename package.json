@@ -1,0 +1,9 @@
+{
+  "name": "purewild-de",
+  "private": true,
+  "description": "Pure Wild Honeybush – deutschsprachige Website",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "start": "node src/build.mjs && python3 -m http.server 8080 --directory public"
+  }
+}
