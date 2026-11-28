@@ -3,7 +3,6 @@
 
 export const SITE = {
   name: "Pure Wild Honeybush",
-  lang: "de",
   year: 2026,
   // TODO: echte Domain eintragen (für Canonical/OG-Links), z. B. "https://purewild.de"
   url: "",
@@ -18,12 +17,10 @@ export const PRODUCTS = [
     price: 6.9,
     netWeightG: 50,
     image: "assets/img/produkt-honeybush-20.jpg",
-    imageTall: "assets/img/produkt-honeybush-20-hoch.jpg",
   },
 ];
 
 export const SHOP = {
-  currency: "EUR",
   vatNote: "inkl. MwSt.",
   // TODO: Versandkosten/Lieferzeit prüfen
   shippingDE: 4.9,

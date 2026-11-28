@@ -9,7 +9,7 @@ import { pages as legalPages } from "./legal.mjs";
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 const P = PRODUCTS[0];
 
-export const eur = (n) =>
+const eur = (n) =>
   new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
 const unitPrice = (p) => eur((p.price / p.netWeightG) * 1000) + " / kg";
 const TODO = (t) => `<span class="placeholder">${t}</span>`;
@@ -49,7 +49,7 @@ const navList = (current) =>
       `<li><a href="${n.href}"${n.href === current ? ' aria-current="page"' : ""}>${n.label}</a></li>`
   ).join("");
 
-function layout({ file, title, description, body, bodyClass = "" }) {
+function layout({ file, title, description, body, newsletter = false }) {
   const fullTitle = title ? `${title} – ${SITE.name}` : `${SITE.name} – Wilder Honeybush-Tee aus Südafrika`;
   const canonical = SITE.url ? `<link rel="canonical" href="${SITE.url}/${file === "index.html" ? "" : file}">` : "";
   return `<!doctype html>
@@ -64,7 +64,7 @@ ${canonical}
 <meta property="og:type" content="website">
 <meta property="og:title" content="${fullTitle}">
 <meta property="og:description" content="${description}">
-<meta property="og:image" content="assets/img/produkt-honeybush-20.jpg">
+${SITE.url ? `<meta property="og:image" content="${SITE.url}/${P.image}">` : ""}
 <meta property="og:locale" content="de_DE">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <link rel="preload" href="assets/fonts/trirong-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -73,12 +73,12 @@ ${canonical}
 <script>window.PW = ${JSON.stringify({ products: PRODUCTS, shop: SHOP })};</script>
 <script src="assets/js/main.js" defer></script>
 </head>
-<body class="${bodyClass}">
+<body>
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
 <header class="header" id="header">
   <div class="container header__inner">
     <button class="icon-btn header__menu-btn" type="button" aria-label="Menü öffnen" aria-controls="drawer" aria-expanded="false" data-open-drawer>${icon.menu}</button>
-    <a class="header__logo" href="index.html"><img src="assets/img/logo.png" alt="Pure Wild Honeybush" width="902" height="504"></a>
+    <a class="header__logo" href="index.html"><img src="assets/img/logo.png" alt="Pure Wild Honeybush" width="480" height="268"></a>
     <nav class="header__nav" aria-label="Hauptmenü"><ul>${navList(file)}</ul></nav>
     <div class="header__icons">
       <button class="icon-btn" type="button" aria-label="Suche öffnen" data-open-search>${icon.search}</button>
@@ -112,50 +112,24 @@ ${canonical}
 ${body}
 </main>
 
-<section class="section section--dark newsletter" aria-labelledby="nl-title">
+${newsletter ? `<section class="section section--dark newsletter" aria-labelledby="nl-title">
   <div class="container narrow">
     <h2 id="nl-title">Newsletter abonnieren</h2>
     <p>Melde dich für unseren Newsletter an – für Neuigkeiten, neue Produkte und mehr.</p>
     <form data-newsletter novalidate>
       <div class="field">
-        <label class="visually-hidden" for="nl-email-${file}">E-Mail</label>
-        <input id="nl-email-${file}" type="email" name="email" placeholder="E-Mail" autocomplete="email" required>
+        <label class="visually-hidden" for="nl-email">E-Mail</label>
+        <input id="nl-email" type="email" name="email" placeholder="E-Mail" autocomplete="email" required>
         <button class="field__btn" type="submit" aria-label="Abonnieren">${icon.arrow}</button>
       </div>
       <label class="checkbox"><input type="checkbox" name="consent" required> <span>Ja, ich möchte den Newsletter erhalten. Die Einwilligung kann ich jederzeit widerrufen. Hinweise in der <a href="datenschutz.html">Datenschutzerklärung</a>.</span></label>
       <p class="form-msg" role="status" aria-live="polite"></p>
     </form>
   </div>
-</section>
+</section>` : ""}
 
 <footer class="footer">
   <div class="container">
-    <div class="footer__top">
-      <div>
-        <h2>Shop</h2>
-        <ul>
-          <li><a href="${P.slug}">Honeybush-Tee</a></li>
-          <li><a href="warenkorb.html">Warenkorb</a></li>
-          <li><a href="suche.html">Suche</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Über uns</h2>
-        <ul>
-          <li><a href="index.html#geschichte">Die Honeybush-Geschichte</a></li>
-          <li><a href="index.html#nachhaltigkeit">Nachhaltigkeit</a></li>
-          <li><a href="presse.html">Presse & Downloads</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Service</h2>
-        <ul>
-          <li><a href="versand.html">Versand & Zahlung</a></li>
-          <li><a href="widerruf.html">Widerrufsrecht</a></li>
-          <li><a href="index.html#faq">Häufige Fragen</a></li>
-        </ul>
-      </div>
-    </div>
     <div class="footer__bottom">
       <ul class="payments" aria-label="Zahlungsarten">
         <li>VISA</li><li>Mastercard</li><li>AMEX</li><li>PayPal</li><li>Apple Pay</li><li>Google Pay</li>
@@ -174,7 +148,7 @@ ${body}
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Produktbild vergrößert">
   <button class="icon-btn" type="button" aria-label="Schließen" data-close-lightbox>${icon.close}</button>
-  <img src="${P.imageTall}" alt="${P.title}, Verpackung" width="749" height="1276">
+  <img src="${P.image}" alt="${P.title}, Verpackung" width="749" height="1276">
 </div>
 </body>
 </html>
@@ -183,7 +157,7 @@ ${body}
 
 const priceBlock = (p) => `
   <p class="price" data-price>${eur(p.price)}</p>
-  <p class="price-meta">${eur((p.price / p.netWeightG) * 1000)} / kg · ${SHOP.vatNote}, zzgl. <a href="versand.html">Versandkosten</a><br>Lieferzeit: ${SHOP.deliveryTime} (DE)</p>`;
+  <p class="price-meta">${unitPrice(p)} · ${SHOP.vatNote}, zzgl. <a href="versand.html">Versandkosten</a><br>Lieferzeit: ${SHOP.deliveryTime} (DE)</p>`;
 
 const buyForm = (p, idSuffix) => `
   <form class="product__form" data-product-form data-product-id="${p.id}">
@@ -229,11 +203,12 @@ const home = layout({
   file: "index.html",
   title: "",
   description: "Wild gesammelter Honeybush-Tee aus den Langkloof-Bergen Südafrikas. Von Natur aus koffeinfrei, mild und honigsüß. Jetzt online bestellen.",
+  newsletter: true,
   body: `
 <p class="brand-word" lang="naq">!NANNA-SE</p>
 <div class="hero"><img src="assets/img/hero.jpg" alt="Collage: Hände halten ein Glas Honeybush-Tee, gelb blühender Honeybush, Teekanne mit Tee" width="1080" height="734" fetchpriority="high"></div>
 <div class="hero-caption">
-  <h2>Natürlich südafrikanisch</h2>
+  <p class="hero-caption__title">Natürlich südafrikanisch</p>
   <p class="eyebrow">Koffeinfrei · 100 % wild gesammelt</p>
 </div>
 
@@ -266,7 +241,7 @@ const home = layout({
   <div class="container product">
     <div class="product__media">
       <button class="zoom-btn" type="button" aria-label="Bild vergrößern" data-open-lightbox>${icon.zoom}</button>
-      <img src="${P.imageTall}" alt="Pure Wild Honeybush, Packung mit 20 Teebeuteln (50 g)" width="749" height="1276" loading="lazy">
+      <img src="${P.image}" alt="Pure Wild Honeybush, Packung mit 20 Teebeuteln (50 g)" width="749" height="1276" loading="lazy">
     </div>
     <div class="product__info">
       <h2 class="product__title" id="featured-title">${P.title}</h2>
@@ -312,10 +287,9 @@ const product = layout({
   <div class="container product">
     <div class="product__media">
       <button class="zoom-btn" type="button" aria-label="Bild vergrößern" data-open-lightbox>${icon.zoom}</button>
-      <img src="${P.imageTall}" alt="Pure Wild Honeybush, Packung mit 20 Teebeuteln (50 g)" width="749" height="1276" fetchpriority="high">
+      <img src="${P.image}" alt="Pure Wild Honeybush, Packung mit 20 Teebeuteln (50 g)" width="749" height="1276" fetchpriority="high">
     </div>
     <div class="product__info">
-      <p class="eyebrow">Pure Wild Honeybush</p>
       <h1 class="product__title">${P.title}</h1>
       ${priceBlock(P)}
       ${buyForm(P, "pdp")}
@@ -328,7 +302,6 @@ const product = layout({
         <div><dt>Allergene</dt><dd>Keine</dd></div>
         <div><dt>Füllmenge</dt><dd>50 g (20 Teebeutel à 2,5 g)</dd></div>
         <div><dt>Ursprungsland</dt><dd>Südafrika</dd></div>
-        <div><dt>Eigenschaften</dt><dd>Von Natur aus koffeinfrei · vegan · 100 % natürlich</dd></div>
         <div><dt>Zubereitung</dt><dd>${TODO("1 Teebeutel mit ca. 250 ml sprudelnd kochendem Wasser übergießen und 5–7 Minuten ziehen lassen. (Bitte mit Packungsangabe abgleichen.)")}</dd></div>
         <div><dt>Lagerung</dt><dd>${TODO("Trocken, kühl und lichtgeschützt lagern. (Bitte prüfen.)")}</dd></div>
         <div><dt>Lebensmittel&shy;unternehmer</dt><dd>${TODO("Name und Anschrift des Importeurs/Vertreibers in der EU")}</dd></div>
@@ -394,8 +367,8 @@ const press = layout({
   <div class="container">
     <div class="rte narrow" style="margin:0 auto 40px;text-align:center"><p>Hier findest du Logo, Produktbilder und Kurzinformationen zu Pure Wild Honeybush. Für Presseanfragen, Muster oder Handelskonditionen schreib uns an ${TODO("presse@ihre-domain.de")}.</p></div>
     <div class="downloads">
-      <div class="download-card"><img src="assets/img/logo.png" alt="Logo Pure Wild Honeybush" width="902" height="504" loading="lazy"><h3>Logo</h3><a class="link-arrow" href="assets/img/logo.png" download>PNG herunterladen ${icon.arrow}</a></div>
-      <div class="download-card"><img src="assets/img/produkt-honeybush-20-hoch.jpg" alt="Produktbild Packung" width="749" height="1276" loading="lazy"><h3>Produktbild</h3><a class="link-arrow" href="assets/img/produkt-honeybush-20-hoch.jpg" download>JPG herunterladen ${icon.arrow}</a></div>
+      <div class="download-card"><img src="assets/img/logo.png" alt="Logo Pure Wild Honeybush" width="480" height="268" loading="lazy"><h3>Logo</h3><a class="link-arrow" href="assets/img/logo.png" download>PNG herunterladen ${icon.arrow}</a></div>
+      <div class="download-card"><img src="${P.image}" alt="Produktbild Packung" width="749" height="1276" loading="lazy"><h3>Produktbild</h3><a class="link-arrow" href="${P.image}" download>JPG herunterladen ${icon.arrow}</a></div>
       <div class="download-card"><img src="assets/img/hero.jpg" alt="Bildcollage Honeybush" width="1080" height="734" loading="lazy"><h3>Bildwelt</h3><a class="link-arrow" href="assets/img/hero.jpg" download>JPG herunterladen ${icon.arrow}</a></div>
     </div>
     <div class="legal narrow" style="margin:48px auto 0">
@@ -445,6 +418,8 @@ const strip = (h) =>
   h.split("<main id=\"main\">")[1].split("</main>")[0]
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<svg[\s\S]*?<\/svg>/g, " ")
+    .replace(/<form[\s\S]*?<\/form>/g, " ")
+    .replace(/<a [^>]*download[^>]*>[\s\S]*?<\/a>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&shy;/g, "")
     .replace(/&amp;/g, "&")
@@ -454,7 +429,7 @@ const index = Object.entries(files)
   .filter(([f]) => !["404.html", "suche.html", "warenkorb.html"].includes(f))
   .map(([f, html]) => ({
     url: f,
-    title: (html.match(/<title>(.*?)<\/title>/) || [])[1].replace(` – ${SITE.name}`, ""),
+    title: f === "index.html" ? "Startseite" : html.match(/<title>(.*?)<\/title>/)[1].replace(` – ${SITE.name}`, ""),
     text: strip(html),
   }));
 

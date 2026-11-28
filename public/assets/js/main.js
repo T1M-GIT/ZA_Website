@@ -59,7 +59,7 @@
   var searchModal = $("#search-modal"), lightbox = $("#lightbox"), toast = $("#cart-toast");
 
   document.addEventListener("click", function (e) {
-    var t = e.target.closest ? e.target : e.target.parentNode;
+    var t = e.target;
     if (t.closest("[data-open-drawer]")) { openLayer(drawer, ".drawer__nav a"); menuBtn.setAttribute("aria-expanded", "true"); }
     else if (t.closest("[data-close-drawer]")) { closeLayer(drawer); menuBtn.setAttribute("aria-expanded", "false"); }
     else if (t.closest(".drawer__nav a")) { closeLayer(drawer); menuBtn.setAttribute("aria-expanded", "false"); }
@@ -203,6 +203,7 @@
         summary.textContent = hits.length + (hits.length === 1 ? " Ergebnis" : " Ergebnisse") + " für „" + q + "“";
         resultsEl.innerHTML = hits.map(function (h) {
           var t = h.p.text, i = t.toLowerCase().indexOf(terms[0]), start = Math.max(0, i - 60);
+          if (start > 0) start = t.indexOf(" ", start) + 1;
           var snip = (start > 0 ? "… " : "") + t.slice(start, start + 180) + " …";
           return '<li><a href="' + esc(h.p.url) + '">' + esc(h.p.title) + '</a><p>' + esc(snip) + '</p></li>';
         }).join("");
